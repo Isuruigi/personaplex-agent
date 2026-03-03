@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PersonaPlex | CeylonVisa AI Consultant</title>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #080c14;
+            color: #e2e8f0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* ── ambient background ── */
+        .bg-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            pointer-events: none;
+            opacity: 0.18;
+        }
+
+        .orb-1 {
+            width: 500px;
+            height: 500px;
+            background: #6366f1;
+            top: -150px;
+            left: -150px;
+        }
+
+        .orb-2 {
+            width: 400px;
+            height: 400px;
+            background: #06b6d4;
+            bottom: -100px;
+            right: -100px;
+        }
+
+        /* ── card ── */
+        .card {
+            background: rgba(15, 20, 32, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 28px;
+            padding: 40px;
+            width: 420px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.6);
+            position: relative;
+            z-index: 10;
+        }
+
+        /* ── header ── */
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 36px;
+        }
+
+        .logo {
+            width: 46px;
+            height: 46px;
+            background: linear-gradient(135deg, #6366f1, #06b6d4);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .brand h1 {
+            font-size: 17px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .brand p {
+            font-size: 11px;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 2px;
+        }
+
+        /* ── avatar ring ── */
+        .avatar-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 36px;
+            position: relative;
+        }
+
+        .ring-outer {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .ring-pulse {
+            position: absolute;
+            inset: -12px;
+            border-radius: 50%;
+            border: 2px solid;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .ring-pulse.speaking {
+            animation: ring-expand 1.4s ease-out infinite;
+            opacity: 1;
+            border-color: #06b6d4;
+        }
+
+        .ring-pulse.listening {
+            animation: ring-expand 2s ease-out infinite;
+            opacity: 1;
+            border-color: #6366f1;
+        }
+
+        @keyframes ring-expand {
+            0% {
+                transform: scale(1);
+                opacity: 0.6;
+            }
+
+            100% {
+                transform: scale(1.25);
+                opacity: 0;
+            }
+        }
+
+        .avatar-inner {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            border: 2px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            transition: border-color 0.4s, box-shadow 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .avatar-inner img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            position: absolute;
+            inset: 0;
+        }
+
+        .avatar-inner.speaking {
+            border-color: #06b6d4;
+            box-shadow: 0 0 30px rgba(6, 182, 212, 0.3);
+        }
+
+        .avatar-inner.listening {
+            border-color: #6366f1;
+            box-shadow: 0 0 30px rgba(99, 102, 241, 0.3);
+        }
+
+        /* sound wave inside avatar when speaking */
+        .wave-bars {
+            display: none;
+            gap: 4px;
+            align-items: center;
+            position: absolute;
+            bottom: 22px;
+        }
+
+        .wave-bars.active {
+            display: flex;
+        }
+
+        .wave-bar {
+            width: 4px;
+            background: #06b6d4;
+            border-radius: 2px;
+            animation: wave-bounce 0.8s ease-in-out infinite;
+        }
+
+        .wave-bar:nth-child(1) {
+            height: 8px;
+            animation-delay: 0s;
+        }
+
+        .wave-bar:nth-child(2) {
+            height: 16px;
+            animation-delay: 0.1s;
+        }
+
+        .wave-bar:nth-child(3) {
+            height: 22px;
+            animation-delay: 0.2s;
+        }
+
+        .wave-bar:nth-child(4) {
+            height: 16px;
+            animation-delay: 0.3s;
+        }
+
+        .wave-bar:nth-child(5) {
+            height: 8px;
+            animation-delay: 0.4s;
+        }
+
+        @keyframes wave-bounce {
+
+            0%,
+            100% {
+                transform: scaleY(0.5);
+            }
+
+            50% {
+                transform: scaleY(1.4);
+            }
+        }
+
+        .agent-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #fff;
+            margin-top: 16px;
+        }
+
+        .agent-title {
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        /* ── state badge ── */
+        .state-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 14px;
+            border-radius: 99px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 12px;
+            transition: all 0.3s;
+        }
+
+        .badge-idle {
+            background: rgba(100, 116, 139, 0.15);
+            color: #94a3b8;
+            border: 1px solid rgba(100, 116, 139, 0.2);
+        }
+
+        .badge-listen {
+            background: rgba(99, 102, 241, 0.15);
+            color: #818cf8;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .badge-think {
+            background: rgba(245, 158, 11, 0.12);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .badge-speak {
+            background: rgba(6, 182, 212, 0.12);
+            color: #22d3ee;
+            border: 1px solid rgba(6, 182, 212, 0.3);
+        }
+
+        .badge-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+        }
+
+        .badge-idle .badge-dot {
+            background: #64748b;
+        }
+
+        .badge-listen .badge-dot {
+            background: #6366f1;
+            animation: pulse-dot 1.2s infinite;
+        }
+
+        .badge-think .badge-dot {
+            background: #f59e0b;
+            animation: pulse-dot 0.6s infinite;
+        }
+
+        .badge-speak .badge-dot {
+            background: #06b6d4;
+            animation: pulse-dot 0.4s infinite;
+        }
+
+        @keyframes pulse-dot {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.4;
+                transform: scale(0.7);
+            }
+        }
+
+        /* ── transcript box ── */
+        .transcript-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 14px;
+            padding: 16px;
+            min-height: 90px;
+            max-height: 160px;
+            overflow-y: auto;
+            margin-bottom: 28px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .transcript-box::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .transcript-box::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        .msg {
+            margin-bottom: 10px;
+        }
+
+        .msg:last-child {
+            margin-bottom: 0;
+        }
+
+        .msg-you {
+            color: #94a3b8;
+        }
+
+        .msg-you span {
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .msg-priya {
+            color: #e2e8f0;
+        }
+
+        .msg-priya span {
+            color: #22d3ee;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .empty-hint {
+            color: #334155;
+            font-size: 13px;
+            text-align: center;
+            padding: 16px 0;
+        }
+
+        /* ── buttons ── */
+        .btn-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-main {
+            flex: 1;
+            padding: 16px;
+            border-radius: 14px;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            color: #fff;
+            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.35);
+        }
+
+        .btn-start:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 32px rgba(99, 102, 241, 0.45);
+        }
+
+        .btn-stop {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-stop:hover {
+            background: rgba(239, 68, 68, 0.25);
+        }
+
+        .btn-interrupt {
+            padding: 16px 20px;
+            border-radius: 14px;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            background: rgba(245, 158, 11, 0.1);
+            color: #fbbf24;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-interrupt:hover {
+            background: rgba(245, 158, 11, 0.2);
+        }
+
+        /* ── listening bars at bottom ── */
+        .listen-bars {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            height: 24px;
+            margin-top: 16px;
+        }
+
+        .listen-bar {
+            width: 3px;
+            background: #6366f1;
+            border-radius: 2px;
+            animation: listen-wave 1s ease-in-out infinite;
+        }
+
+        @keyframes listen-wave {
+
+            0%,
+            100% {
+                height: 4px;
+            }
+
+            50% {
+                height: 20px;
+            }
+        }
+
+        .listen-bar:nth-child(1) {
+            animation-delay: 0s;
+        }
+
+        .listen-bar:nth-child(2) {
+            animation-delay: 0.1s;
+        }
+
+        .listen-bar:nth-child(3) {
+            animation-delay: 0.2s;
+        }
+
+        .listen-bar:nth-child(4) {
+            animation-delay: 0.3s;
+        }
+
+        .listen-bar:nth-child(5) {
+            animation-delay: 0.4s;
+        }
+
+        .listen-bar:nth-child(6) {
+            animation-delay: 0.3s;
+        }
+
+        .listen-bar:nth-child(7) {
+            animation-delay: 0.2s;
+        }
+
+        .listen-bar:nth-child(8) {
+            animation-delay: 0.1s;
+        }
+
+        /* thinking dots */
+        .thinking-dots span {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #f59e0b;
+            animation: dot-bounce 1.2s ease-in-out infinite;
+            margin: 0 2px;
+        }
+
+        .thinking-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .thinking-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes dot-bounce {
+
+            0%,
+            80%,
+            100% {
+                transform: scale(0)
+            }
+
+            40% {
+                transform: scale(1)
+            }
+        }
+
+        [x-cloak] {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body x-data="voiceAgent()">
+    <!-- ambient orbs -->
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+
+    <div class="card">
+        <!-- header -->
+        <div class="header">
+            <div class="logo">🛂</div>
+            <div class="brand">
+                <h1>CeylonVisa AI</h1>
+                <p>Powered by PersonaPlex</p>
+            </div>
+        </div>
+
+        <!-- avatar -->
+        <div class="avatar-wrap">
+            <div class="ring-outer">
+                <div class="ring-pulse"
+                    :class="state === 'speaking' ? 'speaking' : (state === 'listening' ? 'listening' : '')"></div>
+                <div class="avatar-inner"
+                    :class="state === 'speaking' ? 'speaking' : (state === 'listening' ? 'listening' : '')">
+                    <img src="/static/priya.png" alt="Priya Jayawardena">
+                    <!-- wave bars when speaking -->
+                    <div class="wave-bars" :class="state === 'speaking' ? 'active' : ''">
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="agent-name">Priya Jayawardena</div>
+            <div class="agent-title">Visa & Immigration Consultant</div>
+
+            <!-- state badge -->
+            <div class="state-badge" :class="{
+                'badge-idle':   state === 'idle',
+                'badge-listen': state === 'listening',
+                'badge-think':  state === 'thinking',
+                'badge-speak':  state === 'speaking'
+            }">
+                <div class="badge-dot"></div>
+                <span x-text="{
+                    idle: 'Ready to connect',
+                    listening: 'Listening to you...',
+                    thinking: 'Priya is thinking',
+                    speaking: 'Priya is speaking'
+                }[state]"></span>
+                <!-- thinking dots -->
+                <span x-show="state === 'thinking'" class="thinking-dots">
+                    <span></span><span></span><span></span>
+                </span>
+            </div>
+        </div>
+
+        <!-- transcript -->
+        <div class="transcript-box">
+            <template x-if="messages.length === 0">
+                <div class="empty-hint">Conversation will appear here...</div>
+            </template>
+            <template x-for="msg in messages" :key="msg.id">
+                <div class="msg" :class="msg.role === 'you' ? 'msg-you' : 'msg-priya'">
+                    <span x-text="msg.role === 'you' ? 'You' : 'Priya'"></span>
+                    <span x-text="msg.text"></span>
+                </div>
+            </template>
+        </div>
+
+        <!-- listening bars (only when listening) -->
+        <div class="listen-bars" x-show="state === 'listening'">
+            <template x-for="i in 8">
+                <div class="listen-bar"></div>
+            </template>
+        </div>
+
+        <!-- buttons -->
+        <div class="btn-row" style="margin-top: 16px;">
+            <!-- START -->
+            <button class="btn-main btn-start" x-show="state === 'idle'" @click="startSession()">
+                <span>🎙️</span> Start Consultation
+            </button>
+
+            <!-- INTERRUPT (when Priya is speaking) -->
+            <button class="btn-interrupt" x-show="state === 'speaking'" @click="interrupt()">
+                ✋ Interrupt
+            </button>
+
+            <!-- STOP (when listening or thinking) -->
+            <button class="btn-main btn-stop" x-show="state !== 'idle'" @click="stopSession()">
+                ⏹ End Session
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function voiceAgent() {
+            return {
+                state: 'idle',   // idle | listening | thinking | speaking
+                messages: [],
+                ws: null,
+                stream: null,
+                ctx: null,
+                processor: null,
+                currentAudio: null,
+                msgId: 0,
+
+                async startSession() {
+                    this.messages = [];
+                    try {
+                        this.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                        this.ctx = new AudioContext({ sampleRate: 16000 });
+                        let src = this.ctx.createMediaStreamSource(this.stream);
+                        this.processor = this.ctx.createScriptProcessor(4096, 1, 1);
+
+                        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+                        this.ws = new WebSocket(`${protocol}//${location.host}/ws/voice`);
+
+                        this.ws.onopen = () => {
+                            this.ws.send(JSON.stringify({ persona: 'visa_consultant' }));
+                            this.state = 'thinking'; // waiting for greeting
+                        };
+
+                        this.ws.onmessage = (e) => {
+                            if (typeof e.data === 'string') {
+                                const m = JSON.parse(e.data);
+                                if (m.type === 'persona_loaded') {
+                                    // greeting audio incoming
+                                } else if (m.type === 'agent_text') {
+                                    this.addMsg('priya', m.text);
+                                    this.state = 'speaking';
+                                } else if (m.type === 'transcript') {
+                                    this.addMsg('you', m.text);
+                                    this.state = 'thinking';
+                                } else if (m.type === 'response_end') {
+                                    this.state = 'listening';
+                                }
+                            } else {
+                                // binary audio
+                                this.playAudio(e.data);
+                                this.state = 'speaking';
+                            }
+                        };
+
+                        this.ws.onclose = () => {
+                            if (this.state !== 'idle') this.state = 'idle';
+                        };
+
+                        this.processor.onaudioprocess = (e) => {
+                            const f32 = e.inputBuffer.getChannelData(0);
+                            const i16 = new Int16Array(f32.length);
+                            for (let i = 0; i < f32.length; i++) i16[i] = f32[i] * 0x7FFF;
+                            if (this.ws && this.ws.readyState === 1) this.ws.send(i16.buffer);
+                        };
+
+                        src.connect(this.processor);
+                        this.processor.connect(this.ctx.destination);
+
+                    } catch (err) {
+                        console.error(err);
+                        this.state = 'idle';
+                    }
+                },
+
+                stopSession() {
+                    this.stopAudio();
+                    if (this.ws) this.ws.close();
+                    if (this.processor) { this.processor.disconnect(); this.processor = null; }
+                    if (this.stream) this.stream.getTracks().forEach(t => t.stop());
+                    if (this.ctx) { this.ctx.close(); this.ctx = null; }
+                    this.state = 'idle';
+                    this.messages = [];
+                },
+
+                interrupt() {
+                    // Stop current audio — backend's barge-in handler picks up the mic audio
+                    this.stopAudio();
+                    this.state = 'listening';
+                },
+
+                playAudio(data) {
+                    this.stopAudio();
+                    const blob = new Blob([data], { type: 'audio/mpeg' });
+                    const url = URL.createObjectURL(blob);
+                    this.currentAudio = new Audio(url);
+                    this.currentAudio.onended = () => {
+                        this.currentAudio = null;
+                        if (this.state === 'speaking') this.state = 'listening';
+                    };
+                    this.currentAudio.play();
+                },
+
+                stopAudio() {
+                    if (this.currentAudio) {
+                        this.currentAudio.pause();
+                        this.currentAudio.src = '';
+                        this.currentAudio = null;
+                    }
+                },
+
+                addMsg(role, text) {
+                    this.messages.push({ id: ++this.msgId, role, text });
+                    if (this.messages.length > 30) this.messages.shift();
+                    this.$nextTick(() => {
+                        const box = document.querySelector('.transcript-box');
+                        if (box) box.scrollTop = box.scrollHeight;
+                    });
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -10,4 +10,3 @@ edge-tts>=7.2.7
 pyyaml==6.0.1
 python-multipart==0.0.9
 twilio==9.0.4
-audioop-lts==0.2.1

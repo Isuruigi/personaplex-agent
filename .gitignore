@@ -39,3 +39,7 @@ personas/voice_samples/
 
 # Test files
 /tmp/
+
+# Self-reference / deployment docs (not for public repo)
+DIGITALOCEAN_DEPLOYMENT.md
+docs/demo_dialogue.md
